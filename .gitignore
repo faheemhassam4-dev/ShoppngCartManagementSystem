@@ -1,0 +1,8 @@
+# Created automatically when the program runs
+products.txt
+users.txt
+
+# Build output
+shop
+shop.exe
+*.o
