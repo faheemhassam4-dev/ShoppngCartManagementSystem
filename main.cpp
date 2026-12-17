@@ -2,9 +2,12 @@
 #include "Cart.h"
 #include "Algorithms.h"
 #include "UndoStack.h"
+#include "OrderQueue.h"
 #include "Auth.h"
+#include "Bill.h"
 
 Inventory inv;
+OrderQueue orders;
 Auth auth;
 
 // ---------- Helpers for reading input ----------
@@ -152,6 +155,17 @@ void undoLastChange(Cart& cart, UndoStack& undo) {
     cout << "Undone.\n";
 }
 
+void checkout(Cart& cart, UndoStack& undo) {
+    if (cart.isEmpty()) {
+        cout << "Your cart is empty.\n";
+        return;
+    }
+    string bill = makeBill(cart, inv);
+    cout << bill;
+    orders.addOrder(bill);
+    undo.clear();
+}
+
 void showCustomerOptions() {
     cout << "\n--- CUSTOMER MENU ---\n";
     cout << "1. View products\n";
@@ -162,6 +176,7 @@ void showCustomerOptions() {
     cout << "6. Change quantity\n";
     cout << "7. View cart\n";
     cout << "8. Undo last cart change\n";
+    cout << "9. Checkout\n";
     cout << "0. Logout\n";
     cout << "Choice: ";
 }
@@ -183,6 +198,7 @@ void customerMenu() {
         else if (choice == 6) changeQuantity(cart, undo);
         else if (choice == 7) cart.show();
         else if (choice == 8) undoLastChange(cart, undo);
+        else if (choice == 9) checkout(cart, undo);
     }
 }
 
@@ -234,12 +250,21 @@ void deleteProduct() {
     }
 }
 
+void processNextOrder() {
+    if (orders.isEmpty()) {
+        cout << "No pending orders.\n";
+        return;
+    }
+    cout << "Processing order:" << orders.getNextOrder();
+}
+
 void showAdminOptions() {
     cout << "\n--- ADMIN MENU ---\n";
     cout << "1. View inventory\n";
     cout << "2. Add product\n";
     cout << "3. Edit product\n";
     cout << "4. Delete product\n";
+    cout << "5. Process next order\n";
     cout << "0. Logout\n";
     cout << "Choice: ";
 }
@@ -255,6 +280,7 @@ void adminMenu() {
         else if (choice == 2) addNewProduct();
         else if (choice == 3) editExistingProduct();
         else if (choice == 4) deleteProduct();
+        else if (choice == 5) processNextOrder();
     }
 }
 
